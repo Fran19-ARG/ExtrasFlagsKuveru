@@ -1,86 +1,41 @@
-package com.kuveru.extraflags.database;
 
-import java.sql.Connection;
-import java.sql.PreparedStatement;
-import java.sql.ResultSet;
+package com.kuveru.extraflags.rewards;
+
+import com.kuveru.extraflags.database.RewardRepository;
+import org.bukkit.entity.Player;
+import org.bukkit.inventory.ItemStack;
+
+import java.io.IOException;
 import java.sql.SQLException;
 import java.util.UUID;
 
-public final class PlayerRepository {
+public final class RewardManager {
 
-    private final DatabaseManager database;
+    private final RewardRepository repository;
 
-    public PlayerRepository(DatabaseManager database) {
-        this.database = database;
+    public RewardManager(RewardRepository repository) {
+        this.repository = repository;
     }
 
-    public void savePlayer(UUID uuid, String name) throws SQLException {
-        String sql = """
-            INSERT INTO players(uuid, name, last_seen)
-            VALUES(?, ?, ?)
-            ON CONFLICT(uuid) DO UPDATE SET
-                name = excluded.name,
-                last_seen = excluded.last_seen
-        """;
+    public void give(Player player, String category, ItemStack item)
+            throws SQLException, IOException {
 
-        try (PreparedStatement statement =
-                     database.getConnection().prepareStatement(sql)) {
-
-            statement.setString(1, uuid.toString());
-            statement.setString(2, name);
-            statement.setLong(3, System.currentTimeMillis());
-
-            statement.executeUpdate();
+        if (player == null || item == null || item.getType().isAir()) {
+            throw new IllegalArgumentException("Jugador u objeto inválido.");
         }
+
+        repository.addReward(
+                player.getUniqueId(),
+                category,
+                item.clone()
+        );
     }
 
-    public UUID findUUID(String name) throws SQLException {
-        String sql = """
-            SELECT uuid FROM players
-            WHERE name = ? COLLATE NOCASE
-            LIMIT 1
-        """;
-
-        try (PreparedStatement statement =
-                     database.getConnection().prepareStatement(sql)) {
-
-            statement.setString(1, name);
-
-            try (ResultSet result = statement.executeQuery()) {
-                if (result.next()) {
-                    return UUID.fromString(result.getString("uuid"));
-                }
-            }
-        }
-
-        return null;
+    public int getPending(UUID player) throws SQLException {
+        return repository.countPending(player);
     }
 
-    public String findName(UUID uuid) throws SQLException {
-        String sql = "SELECT name FROM players WHERE uuid = ?";
-
-        try (PreparedStatement statement =
-                     database.getConnection().prepareStatement(sql)) {
-
-            statement.setString(1, uuid.toString());
-
-            try (ResultSet result = statement.executeQuery()) {
-                return result.next() ? result.getString("name") : null;
-            }
-        }
-    }
-
-    public boolean exists(UUID uuid) throws SQLException {
-        String sql = "SELECT 1 FROM players WHERE uuid = ? LIMIT 1";
-
-        try (PreparedStatement statement =
-                     database.getConnection().prepareStatement(sql)) {
-
-            statement.setString(1, uuid.toString());
-
-            try (ResultSet result = statement.executeQuery()) {
-                return result.next();
-            }
-        }
+    public void clear(UUID player) throws SQLException {
+        repository.clearPending(player);
     }
 }
