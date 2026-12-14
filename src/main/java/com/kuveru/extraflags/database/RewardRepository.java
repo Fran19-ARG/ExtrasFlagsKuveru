@@ -1,8 +1,7 @@
+
 package com.kuveru.extraflags.database;
 
-import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
-import org.bukkit.inventory.PlayerInventory;
 import org.bukkit.util.io.BukkitObjectInputStream;
 import org.bukkit.util.io.BukkitObjectOutputStream;
 
@@ -12,76 +11,85 @@ import java.io.IOException;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.UUID;
 
-public final class HistoryRepository {
+public final class RewardRepository {
 
     private final DatabaseManager database;
 
-    public HistoryRepository(DatabaseManager database) {
+    public RewardRepository(DatabaseManager database) {
         this.database = database;
     }
 
-    public long saveInventory(Player player)
+    public record RewardRecord(
+            long id,
+            UUID playerUuid,
+            String category,
+            ItemStack item,
+            long createdAt
+    ) {}
+
+    public void addReward(UUID player, String category, ItemStack item)
             throws SQLException, IOException {
 
-        PlayerInventory inventory = player.getInventory();
-
         String sql = """
-            INSERT INTO inventory_history(
-                player_uuid,
-                inventory_data,
-                armor_data,
-                offhand_data,
-                experience,
-                level,
-                created_at
+            INSERT INTO rewards(
+                player_uuid, category, item_data, status, created_at
             )
-            VALUES(?, ?, ?, ?, ?, ?, ?)
-        """;
-
-        try (PreparedStatement statement =
-                     database.getConnection().prepareStatement(
-                             sql,
-                             PreparedStatement.RETURN_GENERATED_KEYS
-                     )) {
-
-            statement.setString(1, player.getUniqueId().toString());
-            statement.setBytes(2, serialize(inventory.getStorageContents()));
-            statement.setBytes(3, serialize(inventory.getArmorContents()));
-
-            ItemStack offhand = inventory.getItemInOffHand();
-
-            statement.setBytes(
-                    4,
-                    serialize(new ItemStack[]{offhand})
-            );
-
-            statement.setFloat(5, player.getExp());
-            statement.setInt(6, player.getLevel());
-            statement.setLong(7, System.currentTimeMillis());
-
-            statement.executeUpdate();
-
-            try (ResultSet keys = statement.getGeneratedKeys()) {
-                if (keys.next()) {
-                    return keys.getLong(1);
-                }
-            }
-        }
-
-        throw new SQLException("No se pudo guardar el historial.");
-    }
-
-    public int countHistory(UUID player) throws SQLException {
-        String sql = """
-            SELECT COUNT(*) FROM inventory_history
-            WHERE player_uuid = ?
+            VALUES(?, ?, ?, 'PENDING', ?)
         """;
 
         try (PreparedStatement statement =
                      database.getConnection().prepareStatement(sql)) {
+            statement.setString(1, player.toString());
+            statement.setString(2, category);
+            statement.setBytes(3, serialize(item));
+            statement.setLong(4, System.currentTimeMillis());
+            statement.executeUpdate();
+        }
+    }
 
+    public List<RewardRecord> getPending(UUID player)
+            throws SQLException, IOException {
+
+        String sql = """
+            SELECT * FROM rewards
+            WHERE player_uuid = ? AND status = 'PENDING'
+            ORDER BY created_at ASC
+        """;
+
+        List<RewardRecord> rewards = new ArrayList<>();
+
+        try (PreparedStatement statement =
+                     database.getConnection().prepareStatement(sql)) {
+            statement.setString(1, player.toString());
+
+            try (ResultSet result = statement.executeQuery()) {
+                while (result.next()) {
+                    rewards.add(new RewardRecord(
+                            result.getLong("reward_id"),
+                            player,
+                            result.getString("category"),
+                            (ItemStack) deserialize(result.getBytes("item_data")),
+                            result.getLong("created_at")
+                    ));
+                }
+            }
+        }
+
+        return rewards;
+    }
+
+    public int countPending(UUID player) throws SQLException {
+        String sql = """
+            SELECT COUNT(*) FROM rewards
+            WHERE player_uuid = ? AND status = 'PENDING'
+        """;
+
+        try (PreparedStatement statement =
+                     database.getConnection().prepareStatement(sql)) {
             statement.setString(1, player.toString());
 
             try (ResultSet result = statement.executeQuery()) {
@@ -90,53 +98,42 @@ public final class HistoryRepository {
         }
     }
 
-    public ItemStack[] getInventory(long historyId)
-            throws SQLException, IOException {
-
+    public void clearPending(UUID player) throws SQLException {
         String sql = """
-            SELECT inventory_data FROM inventory_history
-            WHERE history_id = ?
+            DELETE FROM rewards
+            WHERE player_uuid = ? AND status = 'PENDING'
         """;
 
         try (PreparedStatement statement =
                      database.getConnection().prepareStatement(sql)) {
-
-            statement.setLong(1, historyId);
-
-            try (ResultSet result = statement.executeQuery()) {
-                if (!result.next()) {
-                    return null;
-                }
-
-                return (ItemStack[]) deserialize(
-                        result.getBytes("inventory_data")
-                );
-            }
+            statement.setString(1, player.toString());
+            statement.executeUpdate();
         }
     }
 
-    public ItemStack[] getArmor(long historyId)
-            throws SQLException, IOException {
-
+    public boolean markClaimed(long rewardId) throws SQLException {
         String sql = """
-            SELECT armor_data FROM inventory_history
-            WHERE history_id = ?
+            UPDATE rewards SET status = 'CLAIMED'
+            WHERE reward_id = ? AND status = 'PENDING'
         """;
 
         try (PreparedStatement statement =
                      database.getConnection().prepareStatement(sql)) {
+            statement.setLong(1, rewardId);
+            return statement.executeUpdate() > 0;
+        }
+    }
 
-            statement.setLong(1, historyId);
+    public int transferToDefeated(UUID defeated) throws SQLException {
+        String sql = """
+            UPDATE rewards SET status = 'TRANSFERRED'
+            WHERE player_uuid = ? AND status = 'PENDING'
+        """;
 
-            try (ResultSet result = statement.executeQuery()) {
-                if (!result.next()) {
-                    return null;
-                }
-
-                return (ItemStack[]) deserialize(
-                        result.getBytes("armor_data")
-                );
-            }
+        try (PreparedStatement statement =
+                     database.getConnection().prepareStatement(sql)) {
+            statement.setString(1, defeated.toString());
+            return statement.executeUpdate();
         }
     }
 
@@ -144,28 +141,21 @@ public final class HistoryRepository {
         try (ByteArrayOutputStream bytes = new ByteArrayOutputStream();
              BukkitObjectOutputStream output =
                      new BukkitObjectOutputStream(bytes)) {
-
             output.writeObject(object);
             output.flush();
-
             return bytes.toByteArray();
         }
     }
 
-    private Object deserialize(byte[] data)
-            throws IOException {
-
+    private Object deserialize(byte[] data) throws IOException {
         try (ByteArrayInputStream bytes = new ByteArrayInputStream(data);
              BukkitObjectInputStream input =
                      new BukkitObjectInputStream(bytes)) {
-
-            return input.readObject();
-
-        } catch (ClassNotFoundException exception) {
-            throw new IOException(
-                    "No se pudo recuperar el inventario.",
-                    exception
-            );
+            try {
+                return input.readObject();
+            } catch (ClassNotFoundException exception) {
+                throw new IOException("No se pudo recuperar la recompensa.", exception);
+            }
         }
     }
 }
