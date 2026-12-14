@@ -1,60 +1,41 @@
+
 package com.kuveru.extraflags.rewards;
 
+import com.kuveru.extraflags.database.RewardRepository;
+import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 
-import java.util.Objects;
+import java.io.IOException;
+import java.sql.SQLException;
 import java.util.UUID;
 
-public final class RewardShulker {
+public final class RewardManager {
 
-    private final UUID rewardId;
-    private final UUID winnerId;
-    private final UUID defeatedId;
-    private final RewardCategory category;
-    private final ItemStack shulker;
+    private final RewardRepository repository;
 
-    private boolean claimed;
-
-    public RewardShulker(
-            UUID rewardId,
-            UUID winnerId,
-            UUID defeatedId,
-            RewardCategory category,
-            ItemStack shulker
-    ) {
-        this.rewardId = Objects.requireNonNull(rewardId);
-        this.winnerId = Objects.requireNonNull(winnerId);
-        this.defeatedId = Objects.requireNonNull(defeatedId);
-        this.category = Objects.requireNonNull(category);
-        this.shulker = Objects.requireNonNull(shulker).clone();
-        this.claimed = false;
+    public RewardManager(RewardRepository repository) {
+        this.repository = repository;
     }
 
-    public UUID getRewardId() {
-        return rewardId;
+    public void give(Player player, String category, ItemStack item)
+            throws SQLException, IOException {
+
+        if (player == null || item == null || item.getType().isAir()) {
+            throw new IllegalArgumentException("Jugador u objeto inválido.");
+        }
+
+        repository.addReward(
+                player.getUniqueId(),
+                category,
+                item.clone()
+        );
     }
 
-    public UUID getWinnerId() {
-        return winnerId;
+    public int getPending(UUID player) throws SQLException {
+        return repository.countPending(player);
     }
 
-    public UUID getDefeatedId() {
-        return defeatedId;
-    }
-
-    public RewardCategory getCategory() {
-        return category;
-    }
-
-    public ItemStack getShulker() {
-        return shulker.clone();
-    }
-
-    public boolean isClaimed() {
-        return claimed;
-    }
-
-    public void setClaimed(boolean claimed) {
-        this.claimed = claimed;
+    public void clear(UUID player) throws SQLException {
+        repository.clearPending(player);
     }
 }
