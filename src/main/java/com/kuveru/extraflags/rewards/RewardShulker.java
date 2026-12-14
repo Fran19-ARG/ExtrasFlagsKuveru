@@ -1,60 +1,65 @@
+
 package com.kuveru.extraflags.rewards;
 
+import org.bukkit.Material;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.meta.BlockStateMeta;
+import org.bukkit.block.ShulkerBox;
+import org.bukkit.inventory.Inventory;
 
-import java.util.Objects;
-import java.util.UUID;
+import java.util.ArrayList;
+import java.util.List;
 
 public final class RewardShulker {
 
-    private final UUID rewardId;
-    private final UUID winnerId;
-    private final UUID defeatedId;
-    private final RewardCategory category;
-    private final ItemStack shulker;
+    private RewardShulker() {}
 
-    private boolean claimed;
+    public static List<ItemStack> create(ItemStack[] contents) {
 
-    public RewardShulker(
-            UUID rewardId,
-            UUID winnerId,
-            UUID defeatedId,
-            RewardCategory category,
-            ItemStack shulker
-    ) {
-        this.rewardId = Objects.requireNonNull(rewardId);
-        this.winnerId = Objects.requireNonNull(winnerId);
-        this.defeatedId = Objects.requireNonNull(defeatedId);
-        this.category = Objects.requireNonNull(category);
-        this.shulker = Objects.requireNonNull(shulker).clone();
-        this.claimed = false;
+        List<ItemStack> result = new ArrayList<>();
+
+        if (contents == null || contents.length == 0) {
+            return result;
+        }
+
+        List<ItemStack> current = new ArrayList<>();
+
+        for (ItemStack item : contents) {
+            if (item == null || item.getType().isAir()) {
+                continue;
+            }
+
+            current.add(item.clone());
+
+            if (current.size() == 27) {
+                result.add(createShulker(current));
+                current.clear();
+            }
+        }
+
+        if (!current.isEmpty()) {
+            result.add(createShulker(current));
+        }
+
+        return result;
     }
 
-    public UUID getRewardId() {
-        return rewardId;
-    }
+    private static ItemStack createShulker(List<ItemStack> contents) {
 
-    public UUID getWinnerId() {
-        return winnerId;
-    }
+        ItemStack shulker = new ItemStack(Material.PURPLE_SHULKER_BOX);
 
-    public UUID getDefeatedId() {
-        return defeatedId;
-    }
+        BlockStateMeta meta = (BlockStateMeta) shulker.getItemMeta();
 
-    public RewardCategory getCategory() {
-        return category;
-    }
+        ShulkerBox box = (ShulkerBox) meta.getBlockState();
+        Inventory inventory = box.getInventory();
 
-    public ItemStack getShulker() {
-        return shulker.clone();
-    }
+        for (int i = 0; i < contents.size() && i < inventory.getSize(); i++) {
+            inventory.setItem(i, contents.get(i));
+        }
 
-    public boolean isClaimed() {
-        return claimed;
-    }
+        meta.setBlockState(box);
+        shulker.setItemMeta(meta);
 
-    public void setClaimed(boolean claimed) {
-        this.claimed = claimed;
+        return shulker;
     }
 }
