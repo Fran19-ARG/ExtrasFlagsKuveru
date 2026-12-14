@@ -1,0 +1,41 @@
+
+name: ExtraFlagsKuveru
+version: 1.0.0
+main: com.kuveru.extraflags.ExtraFlagsKuveru
+api-version: '1.21'
+author: _Fran19
+description: Sistemas adicionales para Kuveru Network.
+
+softdepend:
+  - WorldGuard
+  - WorldEdit
+
+commands:
+  efk:
+    description: Comando principal de ExtraFlagsKuveru
+    usage: /efk reload
+    permission: extraflagskuveru.admin
+
+  efkpvp:
+    description: Gestion de recompensas PvP
+    usage: /efkpvp
+    permission: extraflagskuveru.pvp
+
+  kuverumenu:
+    description: Abre el menu de ExtraFlagsKuveru
+    usage: /kuverumenu
+    aliases:
+      - efkmenu
+
+permissions:
+  extraflagskuveru.admin:
+    description: Acceso a la administracion del plugin
+    default: op
+
+  extraflagskuveru.pvp:
+    description: Acceso a los comandos PvP
+    default: op
+
+  extraflagskuveru.menu:
+    description: Acceso al menu
+    default: true

@@ -1,0 +1,56 @@
+
+main-menu:
+  enabled: true
+  title: "<gradient:#AC2AC8:#D200FF><bold>KUVERU</bold></gradient> <dark_gray>»</dark_gray> <white>Menú"
+  size: 27
+
+  buttons:
+    consumables:
+      enabled: true
+      slot: 10
+      material: EMERALD
+      name: "<gradient:#45D483:#A5F3B8><bold>CONSUMIBLES</bold></gradient>"
+      lore:
+        - "<gray>Recompensas obtenidas en PvP."
+        - ""
+        - "<yellow>Click para ver tus recompensas."
+
+    equipment:
+      enabled: true
+      slot: 12
+      material: DIAMOND_CHESTPLATE
+      name: "<gradient:#4B8BFF:#A8C9FF><bold>EQUIPAMIENTO</bold></gradient>"
+      lore:
+        - "<gray>Armaduras, herramientas y equipo."
+        - ""
+        - "<yellow>Click para ver tus recompensas."
+
+    history:
+      enabled: true
+      slot: 14
+      material: BOOK
+      name: "<gradient:#D9A7FF:#F0D9FF><bold>HISTORIAL</bold></gradient>"
+      lore:
+        - "<gray>Consultá tus inventarios anteriores."
+        - ""
+        - "<yellow>Click para consultar."
+
+    protection:
+      enabled: true
+      slot: 16
+      material: SHIELD
+      name: "<gradient:#E5B94F:#FFE7A1><bold>PROTECCIÓN</bold></gradient>"
+      lore:
+        - "<gray>Información sobre tus recompensas."
+        - ""
+        - "<yellow>Click para ver información."
+
+  filler:
+    enabled: true
+    material: BLACK_STAINED_GLASS_PANE
+    name: " "
+
+settings:
+  close-on-click: true
+  play-sound: true
+  sound: UI_BUTTON_CLICK

@@ -1,0 +1,31 @@
+
+categories:
+  consumables:
+    enabled: true
+    display-name: "<gradient:#45D483:#A5F3B8><bold>CONSUMIBLES</bold></gradient>"
+    material: EMERALD
+    slot: 10
+
+  equipment:
+    enabled: true
+    display-name: "<gradient:#4B8BFF:#A8C9FF><bold>EQUIPAMIENTO</bold></gradient>"
+    material: DIAMOND_CHESTPLATE
+    slot: 16
+
+shulkers:
+  consumables:
+    enabled: true
+    material: SHULKER_BOX
+    display-name: "<gradient:#45D483:#A5F3B8><bold>RECOMPENSAS</bold></gradient>"
+    max-items: 27
+
+  equipment:
+    enabled: true
+    material: SHULKER_BOX
+    display-name: "<gradient:#4B8BFF:#A8C9FF><bold>EQUIPAMIENTO</bold></gradient>"
+    max-items: 27
+
+settings:
+  create-empty-shulkers: false
+  split-overflow: true
+  prevent-duplicates: true

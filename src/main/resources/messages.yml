@@ -1,0 +1,34 @@
+
+prefix: "<gradient:#AC2AC8:#D200FF><bold>KUVERU</bold></gradient> <dark_gray>»</dark_gray> "
+
+general:
+  no-permission: "<red>No tenés permisos para hacer esto."
+  player-only: "<red>Este comando solo puede ejecutarse dentro del juego."
+  player-not-found: "<red>No se encontró al jugador."
+  reload: "<green>ExtraFlagsKuveru ha sido recargado correctamente."
+  error: "<red>Ocurrió un error al ejecutar el comando."
+
+pvp:
+  killer-message: "<gray>Derrotaste a <white>%victima%</white>."
+  victim-message: "<gray>Fuiste derrotado por <white>%asesino%</white>."
+  void-killer-message: "<gray><white>%victima%</white> cayó al vacío durante el combate."
+  void-victim-message: "<gray>Caíste al vacío durante el combate contra <white>%asesino%</white>."
+  indirect-killer-message: "<gray>Eliminaste a <white>%victima%</white>."
+  indirect-victim-message: "<gray>Fuiste eliminado por <white>%asesino%</white>."
+
+rewards:
+  received: "<green>Recibiste tus recompensas."
+  empty: "<yellow>No hay recompensas disponibles."
+  already-claimed: "<red>Esta recompensa ya fue reclamada."
+  inventory-full: "<yellow>Tu inventario está lleno."
+  returned: "<green>La recompensa fue devuelta correctamente."
+  not-owner: "<red>No sos el propietario de esta recompensa."
+
+protection:
+  cannot-open: "<red>No podés abrir esta shulker."
+  cannot-break: "<red>No podés romper esta shulker."
+  cannot-use: "<red>No podés utilizar este objeto."
+  cannot-move: "<red>No podés mover esta recompensa."
+
+anti-void:
+  rescued: "<yellow>Fuiste devuelto a una zona segura."

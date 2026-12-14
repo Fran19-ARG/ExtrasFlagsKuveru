@@ -1,0 +1,53 @@
+
+settings:
+  debug: false
+  language: es
+  check-updates: false
+
+database:
+  type: SQLITE
+  file: kuveru.db
+  backup:
+    enabled: true
+    interval-hours: 24
+    max-backups: 7
+
+anti-void:
+  enabled: true
+  world: netherpvp
+  minimum-y: 40
+  safe-spawn:
+    world: netherpvp
+    x: 76.600
+    y: 137.000
+    z: 110.518
+    yaw: 179.6
+    pitch: -5.1
+
+pvp:
+  enabled: true
+  attribution:
+    timeout-seconds: 30
+    projectiles: true
+    tamed-entities: true
+    ignore-unrelated-deaths: true
+
+inventory:
+  history-limit: 10
+  save-armor: true
+  save-offhand: true
+  save-experience: true
+  save-location: true
+
+rewards:
+  enabled: true
+  prevent-duplicates: true
+  drop-if-inventory-full: true
+
+protection:
+  enabled: true
+  block-opening: true
+  block-breaking: true
+  block-explosions: true
+  block-pistons: true
+  block-hoppers: true
