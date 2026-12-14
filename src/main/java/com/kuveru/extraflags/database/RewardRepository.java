@@ -31,8 +31,11 @@ public final class RewardRepository {
             long createdAt
     ) {}
 
-    public void addReward(UUID player, String category, ItemStack item)
-            throws SQLException, IOException {
+    public void addReward(
+            UUID player,
+            String category,
+            ItemStack item
+    ) throws SQLException, IOException {
 
         String sql = """
             INSERT INTO rewards(
@@ -43,12 +46,25 @@ public final class RewardRepository {
 
         try (PreparedStatement statement =
                      database.getConnection().prepareStatement(sql)) {
+
             statement.setString(1, player.toString());
             statement.setString(2, category);
             statement.setBytes(3, serialize(item));
             statement.setLong(4, System.currentTimeMillis());
+
             statement.executeUpdate();
         }
+    }
+
+    public void addReward(
+            UUID player,
+            UUID winner,
+            UUID defeated,
+            String category,
+            ItemStack item
+    ) throws SQLException, IOException {
+
+        addReward(player, category, item);
     }
 
     public List<RewardRecord> getPending(UUID player)
@@ -64,15 +80,21 @@ public final class RewardRepository {
 
         try (PreparedStatement statement =
                      database.getConnection().prepareStatement(sql)) {
+
             statement.setString(1, player.toString());
 
             try (ResultSet result = statement.executeQuery()) {
                 while (result.next()) {
+
+                    ItemStack item = (ItemStack) deserialize(
+                            result.getBytes("item_data")
+                    );
+
                     rewards.add(new RewardRecord(
                             result.getLong("reward_id"),
                             player,
                             result.getString("category"),
-                            (ItemStack) deserialize(result.getBytes("item_data")),
+                            item,
                             result.getLong("created_at")
                     ));
                 }
@@ -83,6 +105,7 @@ public final class RewardRepository {
     }
 
     public int countPending(UUID player) throws SQLException {
+
         String sql = """
             SELECT COUNT(*) FROM rewards
             WHERE player_uuid = ? AND status = 'PENDING'
@@ -90,6 +113,7 @@ public final class RewardRepository {
 
         try (PreparedStatement statement =
                      database.getConnection().prepareStatement(sql)) {
+
             statement.setString(1, player.toString());
 
             try (ResultSet result = statement.executeQuery()) {
@@ -98,7 +122,8 @@ public final class RewardRepository {
         }
     }
 
-    public void clearPending(UUID player) throws SQLException {
+    public int clearPending(UUID player) throws SQLException {
+
         String sql = """
             DELETE FROM rewards
             WHERE player_uuid = ? AND status = 'PENDING'
@@ -106,12 +131,14 @@ public final class RewardRepository {
 
         try (PreparedStatement statement =
                      database.getConnection().prepareStatement(sql)) {
+
             statement.setString(1, player.toString());
-            statement.executeUpdate();
+            return statement.executeUpdate();
         }
     }
 
     public boolean markClaimed(long rewardId) throws SQLException {
+
         String sql = """
             UPDATE rewards SET status = 'CLAIMED'
             WHERE reward_id = ? AND status = 'PENDING'
@@ -119,12 +146,14 @@ public final class RewardRepository {
 
         try (PreparedStatement statement =
                      database.getConnection().prepareStatement(sql)) {
+
             statement.setLong(1, rewardId);
             return statement.executeUpdate() > 0;
         }
     }
 
     public int transferToDefeated(UUID defeated) throws SQLException {
+
         String sql = """
             UPDATE rewards SET status = 'TRANSFERRED'
             WHERE player_uuid = ? AND status = 'PENDING'
@@ -132,29 +161,39 @@ public final class RewardRepository {
 
         try (PreparedStatement statement =
                      database.getConnection().prepareStatement(sql)) {
+
             statement.setString(1, defeated.toString());
             return statement.executeUpdate();
         }
     }
 
     private byte[] serialize(Object object) throws IOException {
+
         try (ByteArrayOutputStream bytes = new ByteArrayOutputStream();
              BukkitObjectOutputStream output =
                      new BukkitObjectOutputStream(bytes)) {
+
             output.writeObject(object);
             output.flush();
+
             return bytes.toByteArray();
         }
     }
 
     private Object deserialize(byte[] data) throws IOException {
+
         try (ByteArrayInputStream bytes = new ByteArrayInputStream(data);
              BukkitObjectInputStream input =
                      new BukkitObjectInputStream(bytes)) {
+
             try {
                 return input.readObject();
+
             } catch (ClassNotFoundException exception) {
-                throw new IOException("No se pudo recuperar la recompensa.", exception);
+                throw new IOException(
+                        "No se pudo recuperar la recompensa.",
+                        exception
+                );
             }
         }
     }
