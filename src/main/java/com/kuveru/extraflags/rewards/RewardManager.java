@@ -17,8 +17,11 @@ public final class RewardManager {
         this.repository = repository;
     }
 
-    public void give(Player player, String category, ItemStack item)
-            throws SQLException, IOException {
+    public void give(
+            Player player,
+            String category,
+            ItemStack item
+    ) throws SQLException, IOException {
 
         if (player == null || item == null || item.getType().isAir()) {
             throw new IllegalArgumentException("Jugador u objeto inválido.");
@@ -35,7 +38,7 @@ public final class RewardManager {
         return repository.countPending(player);
     }
 
-    public void clear(UUID player) throws SQLException {
-        repository.clearPending(player);
+    public int clear(UUID player) throws SQLException {
+        return repository.clearPending(player);
     }
 }
