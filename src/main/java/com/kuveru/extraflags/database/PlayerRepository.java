@@ -25,6 +25,7 @@ public final class PlayerRepository {
 
         try (PreparedStatement statement =
                      database.getConnection().prepareStatement(sql)) {
+
             statement.setString(1, uuid.toString());
             statement.setString(2, name);
             statement.setLong(3, System.currentTimeMillis());
@@ -32,11 +33,16 @@ public final class PlayerRepository {
         }
     }
 
+    public void savePlayer(UUID uuid, String name) throws SQLException {
+        save(uuid, name);
+    }
+
     public UUID findUUID(String name) throws SQLException {
         String sql = "SELECT uuid FROM players WHERE name = ? COLLATE NOCASE";
 
         try (PreparedStatement statement =
                      database.getConnection().prepareStatement(sql)) {
+
             statement.setString(1, name);
 
             try (ResultSet result = statement.executeQuery()) {
@@ -52,6 +58,7 @@ public final class PlayerRepository {
 
         try (PreparedStatement statement =
                      database.getConnection().prepareStatement(sql)) {
+
             statement.setString(1, uuid.toString());
 
             try (ResultSet result = statement.executeQuery()) {
@@ -65,6 +72,7 @@ public final class PlayerRepository {
 
         try (PreparedStatement statement =
                      database.getConnection().prepareStatement(sql)) {
+
             statement.setString(1, uuid.toString());
 
             try (ResultSet result = statement.executeQuery()) {
