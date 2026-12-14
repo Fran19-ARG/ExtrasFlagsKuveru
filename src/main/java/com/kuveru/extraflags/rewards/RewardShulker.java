@@ -2,10 +2,10 @@
 package com.kuveru.extraflags.rewards;
 
 import org.bukkit.Material;
-import org.bukkit.inventory.ItemStack;
-import org.bukkit.inventory.meta.BlockStateMeta;
 import org.bukkit.block.ShulkerBox;
 import org.bukkit.inventory.Inventory;
+import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.meta.BlockStateMeta;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -25,6 +25,7 @@ public final class RewardShulker {
         List<ItemStack> current = new ArrayList<>();
 
         for (ItemStack item : contents) {
+
             if (item == null || item.getType().isAir()) {
                 continue;
             }
@@ -48,13 +49,16 @@ public final class RewardShulker {
 
         ItemStack shulker = new ItemStack(Material.PURPLE_SHULKER_BOX);
 
-        BlockStateMeta meta = (BlockStateMeta) shulker.getItemMeta();
+        BlockStateMeta meta =
+                (BlockStateMeta) shulker.getItemMeta();
 
         ShulkerBox box = (ShulkerBox) meta.getBlockState();
         Inventory inventory = box.getInventory();
 
-        for (int i = 0; i < contents.size() && i < inventory.getSize(); i++) {
-            inventory.setItem(i, contents.get(i));
+        for (int i = 0; i < contents.size()
+                && i < inventory.getSize(); i++) {
+
+            inventory.setItem(i, contents.get(i).clone());
         }
 
         meta.setBlockState(box);
