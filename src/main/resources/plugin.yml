@@ -26,6 +26,7 @@ commands:
     usage: /kuverumenu
     aliases:
       - efkmenu
+    permission: extraflagskuveru.menu
 
 permissions:
   extraflagskuveru.admin:
@@ -34,6 +35,21 @@ permissions:
 
   extraflagskuveru.pvp:
     description: Acceso a los comandos PvP
+    default: op
+
+  extraflagskuveru.pvp.give:
+    default: op
+
+  extraflagskuveru.pvp.preview:
+    default: op
+
+  extraflagskuveru.pvp.info:
+    default: op
+
+  extraflagskuveru.pvp.clear:
+    default: op
+
+  extraflagskuveru.pvp.devolver:
     default: op
 
   extraflagskuveru.menu:
