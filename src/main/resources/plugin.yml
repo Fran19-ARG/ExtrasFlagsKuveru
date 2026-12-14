@@ -9,20 +9,22 @@ description: Sistemas adicionales para Kuveru Network.
 softdepend:
   - WorldGuard
   - WorldEdit
+  - PvPManager
+  - ByteClans
 
 commands:
   efk:
-    description: Comando principal de ExtraFlagsKuveru
+    description: Administracion de ExtraFlagsKuveru
     usage: /efk reload
     permission: extraflagskuveru.admin
 
   efkpvp:
-    description: Gestion de recompensas PvP
+    description: Administracion de recompensas PvP
     usage: /efkpvp
     permission: extraflagskuveru.pvp
 
   kuverumenu:
-    description: Abre el menu de ExtraFlagsKuveru
+    description: Menu principal de Kuveru
     usage: /kuverumenu
     aliases:
       - efkmenu
@@ -30,12 +32,13 @@ commands:
 
 permissions:
   extraflagskuveru.admin:
-    description: Acceso a la administracion del plugin
     default: op
 
   extraflagskuveru.pvp:
-    description: Acceso a los comandos PvP
     default: op
+
+  extraflagskuveru.menu:
+    default: true
 
   extraflagskuveru.pvp.give:
     default: op
@@ -51,7 +54,3 @@ permissions:
 
   extraflagskuveru.pvp.devolver:
     default: op
-
-  extraflagskuveru.menu:
-    description: Acceso al menu
-    default: true
