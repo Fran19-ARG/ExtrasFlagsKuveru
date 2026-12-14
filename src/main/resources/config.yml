@@ -1,21 +1,14 @@
 
 settings:
   debug: false
-  language: es
-  check-updates: false
 
-database:
-  type: SQLITE
-  file: kuveru.db
-  backup:
-    enabled: true
-    interval-hours: 24
-    max-backups: 7
+  prefix: "<gradient:#AC2AC8:#D200FF><bold>KUVERU</bold></gradient> <dark_gray>»</dark_gray> "
 
 anti-void:
   enabled: true
   world: netherpvp
   minimum-y: 40
+
   safe-spawn:
     world: netherpvp
     x: 76.600
@@ -24,30 +17,58 @@ anti-void:
     yaw: 179.6
     pitch: -5.1
 
-pvp:
+combat:
   enabled: true
-  attribution:
-    timeout-seconds: 30
-    projectiles: true
-    tamed-entities: true
-    ignore-unrelated-deaths: true
+  attribution-seconds: 30
+  indirect-damage: true
+  void-death-rewards: true
+  disconnect-counts-as-death: true
+  simultaneous-deaths: true
+  ignore-self-damage: true
 
-inventory:
-  history-limit: 10
-  save-armor: true
-  save-offhand: true
-  save-experience: true
-  save-location: true
+  # No generar botín fuera de un combate válido.
+  require-valid-combat: true
 
 rewards:
   enabled: true
-  prevent-duplicates: true
-  drop-if-inventory-full: true
+  include-inventory: true
+  include-armor: true
+  include-offhand: true
 
-protection:
+  categories:
+    consumables:
+      enabled: true
+      material: PURPLE_SHULKER_BOX
+
+    equipment:
+      enabled: true
+      material: BLACK_SHULKER_BOX
+
+  delivery:
+    drop-if-inventory-full: false
+    keep-pending-if-full: true
+
+  protection:
+    owner-only-open: true
+    owner-only-break: true
+    block-hoppers: true
+    block-pistons: true
+    block-explosions: true
+
+regions:
   enabled: true
-  block-opening: true
-  block-breaking: true
-  block-explosions: true
-  block-pistons: true
-  block-hoppers: true
+
+  zona_vip:
+    world: kuvepvp
+    title: "<gradient:#AC2AC8:#D200FF><bold>✦ ZONA VIP ✦</bold></gradient>"
+    subtitle: "<green>¡Acceso permitido!"
+
+  netherpvp:
+    world: netherpvp
+    title: "<gradient:#AC2AC8:#D200FF><bold>✦ NETHER PVP ✦</bold></gradient>"
+    subtitle: "<red>¡Prepárate para combatir!"
+
+  spawn:
+    world: kuvepvp
+    title: "<gradient:#AC2AC8:#D200FF><bold>✦ SPAWN ✦</bold></gradient>"
+    subtitle: "<white>¡Bienvenido al spawn de Kuveru!"
