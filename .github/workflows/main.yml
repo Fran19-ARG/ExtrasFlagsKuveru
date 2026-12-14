@@ -1,0 +1,49 @@
+```yaml
+name: Build ExtraFlagsKuveru
+
+on:
+  push:
+    branches:
+      - main
+      - master
+  pull_request:
+    branches:
+      - main
+      - master
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Compilar plugin
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Descargar repositorio
+        uses: actions/checkout@v4
+
+      - name: Configurar Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+
+      - name: Compilar con Maven
+        run: mvn -B clean package
+
+      - name: Verificar JAR
+        run: |
+          test -f target/ExtraFlagsKuveru.jar
+          echo "JAR generado correctamente."
+
+      - name: Guardar JAR como artefacto
+        uses: actions/upload-artifact@v4
+        with:
+          name: ExtraFlagsKuveru
+          path: target/ExtraFlagsKuveru.jar
+          if-no-files-found: error
+          retention-days: 30
+```
